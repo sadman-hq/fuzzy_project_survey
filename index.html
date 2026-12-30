@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human Reference Survey: Vague Scalar Words</title>
+<style>
+:root{--ink:#1b2a3d;--muted:#5a6b80;--line:#d6dfea;--bg:#f3f6fa;--brand:#1f5f99;--soft:#e6f0fa;--bar:#7aa9d6;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+main{max-width:860px;margin:0 auto;padding:16px}
+.top{background:var(--brand);color:#fff;border-radius:14px;padding:20px 22px;margin:8px 0 16px}
+.top h1{margin:0 0 12px;font-size:clamp(1.3rem,3.6vw,1.8rem)}
+.progress{height:8px;background:rgba(255,255,255,.28);border-radius:8px;overflow:hidden}
+.progress>div{height:100%;width:0;background:#fff;transition:width .2s}
+.pagelabel{margin:8px 0 0;font-size:.9rem;opacity:.9}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.card p{margin:0 0 10px}
+.card ol{margin:0 0 10px;padding-left:22px}
+.muted{color:var(--muted)}
+.req{color:var(--err)}
+.qtitle{font-weight:650;margin:0 0 8px}
+.ref span:last-child{flex:1;min-width:0}
+.ref{display:flex;align-items:center;gap:12px;margin:0 0 6px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:.86rem;color:var(--muted)}
+.ref svg{flex:none}
+.key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin:0 0 4px}
+fieldset{border:0;margin:0;padding:12px 0 0;min-width:0}
+fieldset+fieldset{border-top:1px solid var(--line);margin-top:12px}
+legend{font-weight:650;padding:0;margin-bottom:8px}
+.chips{display:grid;gap:6px}
+.chips.up{grid-template-columns:repeat(9,1fr)}
+.chips.down{grid-template-columns:repeat(7,1fr)}
+.chip{display:flex;flex-direction:column;gap:6px;border:1px solid #c4d2e1;border-radius:9px;padding:7px 6px;cursor:pointer;font-size:.8rem;background:#fff;min-width:0}
+.chip:hover{border-color:var(--brand)}
+.chip:has(input:checked){background:var(--soft);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.chip:focus-within{outline:3px solid #8fbce6;outline-offset:1px}
+.chip span.t{display:flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap}
+.chip input{margin:0;width:14px;height:14px;flex:none;accent-color:var(--brand)}
+@media (max-width:820px){.chips.up,.chips.down{grid-template-columns:repeat(5,1fr)}}
+.pic{display:block;line-height:0}
+.pic svg{max-width:100%;height:auto}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1px solid #c4d2e1;border-radius:9px;padding:10px 12px;cursor:pointer}
+.opt:has(input:checked){background:var(--soft);border-color:var(--brand)}
+.opt:focus-within{outline:3px solid #8fbce6;outline-offset:1px}
+.opt input{width:18px;height:18px;margin:0;accent-color:var(--brand)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer}
+.consent input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand)}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid #b8c7d8;border-radius:8px;font:inherit}
+.missing{outline:2px solid var(--err);outline-offset:6px;border-radius:6px}
+.controls{display:flex;justify-content:space-between;gap:10px;margin:4px 0 8px}
+button{font:inherit;font-weight:650;border:0;border-radius:9px;padding:12px 22px;cursor:pointer;background:var(--brand);color:#fff}
+button.secondary{background:#e3eaf2;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible{outline:3px solid #8fbce6}
+#status{min-height:1.4em;font-weight:600;margin:0}
+#status.error{color:var(--err)}
+.hidden{display:none!important}
+@media (max-width:560px){main{padding:10px}.card{padding:14px}.chips.up,.chips.down{grid-template-columns:repeat(3,1fr)}.chip{font-size:.88rem;padding:8px}.controls button{flex:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Human Reference Survey: Vague Scalar Words</h1>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <p class="pagelabel" id="pageLabel"></p>
+  </header>
+  <div id="page" aria-live="polite"></div>
+  <div class="controls" id="controls">
+    <button id="back" class="secondary" type="button">Back</button>
+    <button id="next" type="button">Next</button>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+// Paste the deployed Apps Script web app URL (ending in /exec) here. Leave blank for testing.
+const SCRIPT_URL = '';
+
+const UP   = ['101–102','103–105','106–112','113–125','126–150','151–175','176–200','201–300','301–500'];
+const DOWN = ['98–99','95–97','88–94','75–87','50–74','25–49','1–24'];
+
+// ---- Pictures: a different, to-scale picture for each kind of question ----
+// Increases are drawn on a 0–500 scale, decreases on a 0–100 scale.
+const W = 72, H = 22;
+const C = {blue:'#5b95cc', navy:'#1f5f99', ink:'#1b2a3d', ghost:'#9aa9ba', pale:'#e3eaf2'};
+const sx = (dir, v) => (dir === 'up' ? v / 500 : v / 100) * W;
+const svg = inner => `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${inner}</svg>`;
+
+function pic(kind, dir, v){
+  if (kind === 'rect') {                       // a box: width = new width; dashed outline = today's 100 px
+    const now = sx(dir,100), w = Math.max(1.5, sx(dir,v));
+    return svg(`<rect x="1" y="5" width="${w.toFixed(1)}" height="12" rx="1.5" fill="${C.blue}"/>` +
+               `<rect x="1" y="5" width="${(now-1).toFixed(1)}" height="12" rx="1.5" fill="none" stroke="${C.ink}" stroke-dasharray="2 1.5"/>`);
+  }
+  if (kind === 'batch') {                      // a pile of squares
+    const unit = dir === 'up' ? 10 : 5, n = Math.max(1, Math.round(v / unit)), today = 100 / unit;
+    const total = dir === 'up' ? n : today, per = 10;      // rows of 10: today's 100 = one row (up) / two rows (down)
+    const step = dir === 'up' ? 5 : 7, sz = step - 1;
+    let s = '';
+    for (let i = 0; i < total; i++) {
+      const x = 1 + (i % per) * step, y = 1 + Math.floor(i / per) * (dir === 'up' ? 5 : 9);
+      if (dir === 'up') s += `<rect x="${x}" y="${y}" width="${sz}" height="4" rx=".5" fill="${i < today ? C.navy : C.blue}"/>`;
+      else s += i < n ? `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx=".8" fill="${C.navy}"/>`
+                      : `<rect x="${x+.5}" y="${y+.5}" width="${sz-1}" height="${sz-1}" rx=".8" fill="none" stroke="${C.ghost}" stroke-width=".9"/>`;
+    }
+    return svg(s);
+  }
+  if (kind === 'sensor') {                     // samples (ticks) taken in the same short time window
+    const n = Math.max(1, Math.round(v / (dir === 'up' ? 20 : 10)));
+    let s = `<line x1="1" y1="19" x2="${W-1}" y2="19" stroke="${C.ghost}" stroke-width="1.5"/>`;
+    for (let i = 0; i < n; i++) { const x = 3 + (i + .5) * ((W - 6) / n); s += `<line x1="${x.toFixed(1)}" y1="19" x2="${x.toFixed(1)}" y2="5" stroke="${C.navy}" stroke-width="1.6"/>`; }
+    return svg(s);
+  }
+  // robot: distance travelled in 1 second; grey mark = today's distance
+  const now = sx(dir,100), x = Math.max(6, Math.min(W - 5, sx(dir, v)));
+  return svg(`<line x1="2" y1="17" x2="${W-1}" y2="17" stroke="${C.pale}" stroke-width="3"/>` +
+             `<line x1="2" y1="17" x2="${x.toFixed(1)}" y2="17" stroke="${C.blue}" stroke-width="3"/>` +
+             `<line x1="${Math.min(now, W-1).toFixed(1)}" y1="12" x2="${Math.min(now, W-1).toFixed(1)}" y2="21" stroke="${C.ghost}" stroke-width="1.5"/>` +
+             `<rect x="${(x-4).toFixed(1)}" y="5" width="8" height="7" rx="1.5" fill="${C.navy}"/>` +
+             `<circle cx="${(x-2.2).toFixed(1)}" cy="13.5" r="1.6" fill="${C.ink}"/><circle cx="${(x+2.2).toFixed(1)}" cy="13.5" r="1.6" fill="${C.ink}"/>`);
+}
+
+const REF_TEXT = {
+  rect:   {up:'Now: 100 px wide. Each picture shows the new width; the dashed outline is today’s width.',
+           down:'Now: 100 px wide. Each picture shows the new width; the dashed outline is today’s width.'},
+  batch:  {up:'Now: 100 items. Each square = 10 items; dark squares are today’s 100.',
+           down:'Now: 100 items. Each square = 5 items; empty squares are items taken away.'},
+  sensor: {up:'Now: 100 Hz. Ticks are samples taken in the same short time; more ticks = higher rate.',
+           down:'Now: 100 Hz. Ticks are samples taken in the same short time; fewer ticks = lower rate.'},
+  robot:  {up:'Now: 100 cm/s. Each picture shows how far the robot goes in 1 second; the grey mark is today’s distance.',
+           down:'Now: 100 cm/s. Each picture shows how far the robot goes in 1 second; the grey mark is today’s distance.'}
+};
+const mid = label => { const [a,b] = label.split('–').map(Number); return (a + b) / 2; };
+
+// Questions exactly as in the Google Form (Q2–Q9), with radio wording.
+const QUESTIONS = [
+  {id:2, kind:'rect',   dir:'up',   text:'A rectangle on a screen is 100 px wide (allowed 1–500 px). Which new width best fits each request?',
+   rows:['Make it slightly larger','Make it larger','Make it much larger'], check:'For this row, choose only 103–105'},
+  {id:3, kind:'batch',  dir:'up',   text:'A batch contains 100 items (allowed 1–500). Which new batch size best fits each request?',
+   rows:['Use slightly more','Use more','Use many more']},
+  {id:4, kind:'sensor', dir:'up',   text:'A sensor samples at 100 Hz (allowed 1–500 Hz). Which new rate best fits each request?',
+   rows:['Make it slightly higher','Make it higher','Make it much higher']},
+  {id:5, kind:'robot',  dir:'up',   text:'A robot moves at 100 cm/s (allowed 1–500 cm/s). Which new speed best fits each request?',
+   rows:['Make it slightly faster','Make it faster','Make it much faster']},
+  {id:6, kind:'rect',   dir:'down', text:'A rectangle on a screen is 100 px wide (allowed 1–500 px). Which new width best fits each request?',
+   rows:['Make it slightly smaller','Make it smaller','Make it much smaller']},
+  {id:7, kind:'batch',  dir:'down', text:'A batch contains 100 items (allowed 1–500). Which new batch size best fits each request?',
+   rows:['Use slightly fewer','Use fewer','Use many fewer']},
+  {id:8, kind:'sensor', dir:'down', text:'A sensor samples at 100 Hz (allowed 1–500 Hz). Which new rate best fits each request?',
+   rows:['Make it slightly lower','Make it lower','Make it much lower']},
+  {id:9, kind:'robot',  dir:'down', text:'A robot moves at 100 cm/s (allowed 1–500 cm/s). Which new speed best fits each request?',
+   rows:['Make it slightly slower','Make it slower','Make it much slower']}
+];
+const POLICY = ['Choose a sensible amount and do it','Ask me how much first','Depends on the situation'];
+const ENGLISH = ['Native','Fluent','Intermediate','Basic'];
+const BACKGROUND = ['Engineering/CS','Science','Business','Arts & Humanities','Other'];
+
+// Shuffle question order within each grid page, and row order within each question (as in the Google Form).
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[x[i],x[j]]=[x[j],x[i]]}return x}
+const ORDER = {
+  bigger:  shuffle([2,3,4,5]),
+  smaller: shuffle([6,7,8,9]),
+  rows: Object.fromEntries(QUESTIONS.map(q=>[q.id, shuffle([...q.rows.keys(), ...(q.check?['check']:[])])]))
+};
+
+const PAGES = [
+  {id:'consent', title:'Consent'},
+  {id:'bigger',  title:'Making things bigger', dir:'up'},
+  {id:'smaller', title:'Making things smaller', dir:'down'},
+  {id:'about',   title:'About you'}
+];
+
+let page = 0, sent = false;
+const answers = {};
+const $ = id => document.getElementById(id);
+const pageEl = $('page'), statusEl = $('status');
+
+function el(tag, attrs={}, ...kids){const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else n.setAttribute(k,v)}n.append(...kids);return n}
+function card(...kids){return el('section',{class:'card'},...kids)}
+
+function picEl(kind, dir, v){ const s = el('span',{class:'pic'}); s.innerHTML = pic(kind, dir, v); return s; }
+
+function radioRow(name, legendText, options, dir, kind){
+  const fs = el('fieldset',{'data-key':name});
+  fs.append(el('legend',{},legendText,' ',el('span',{class:'req','aria-hidden':'true',text:'*'})));
+  const grid = el('div',{class:'chips '+dir});
+  options.forEach(opt=>{
+    const input = el('input',{type:'radio',name,value:opt});
+    if(answers[name]===opt) input.checked = true;
+    input.addEventListener('change',()=>{answers[name]=opt;fs.classList.remove('missing')});
+    grid.append(el('label',{class:'chip'},el('span',{class:'t'},input,opt),picEl(kind,dir,mid(opt))));
+  });
+  fs.append(grid); return fs;
+}
+
+function choiceList(name, title, options, required=true){
+  const fs = el('fieldset',{'data-key':name});
+  fs.append(el('legend',{},title,' ',required?el('span',{class:'req','aria-hidden':'true',text:'*'}):''));
+  const list = el('div',{class:'opts'});
+  options.forEach(opt=>{
+    const input = el('input',{type:'radio',name,value:opt});
+    if(answers[name]===opt) input.checked = true;
+    input.addEventListener('change',()=>{answers[name]=opt;fs.classList.remove('missing')});
+    list.append(el('label',{class:'opt'},input,opt));
+  });
+  fs.append(list); return fs;
+}
+
+function questionCard(q){
+  const c = card();
+  c.append(el('p',{class:'qtitle'},q.text,' ',el('span',{class:'req','aria-hidden':'true',text:'*'})));
+  c.append(el('div',{class:'ref'}, picEl(q.kind, q.dir, 100), el('span',{text:REF_TEXT[q.kind][q.dir]})));
+  const opts = q.dir==='up' ? UP : DOWN;
+  for(const r of ORDER.rows[q.id]){
+    if(r==='check') c.append(radioRow('q2_check', q.check, opts, q.dir, q.kind));
+    else c.append(radioRow(`q${q.id}_${r}`, q.rows[r], opts, q.dir, q.kind));
+  }
+  return c;
+}
+
+function keyLine(dir){
+  return el('p',{class:'key',text: 'Each option has a small picture of the new value, drawn to scale. The picture at the top of each question shows today’s value (100).'});
+}
+
+function render(){
+  pageEl.replaceChildren(); statusEl.textContent=''; statusEl.className='';
+  const P = PAGES[page];
+  $('pageLabel').textContent = `Page ${page+1} of ${PAGES.length}: ${P.title}`;
+  $('bar').style.width = ((page+1)/PAGES.length*100)+'%';
+  $('back').disabled = page===0;
+  $('next').textContent = page===PAGES.length-1 ? 'Submit' : 'Next';
+
+  if(P.id==='consent'){
+    const c = card(
+      el('p',{text:'This 4-minute survey is part of an office research project on how AI systems should understand everyday requests like “make it slightly larger.” There are no right or wrong answers.'}),
+      el('p',{},el('strong',{text:'What we want to learn: '}),'when people say “slightly larger”, “larger” or “much larger” (or smaller), how big a change do they actually mean? Your answers will help us make AI assistants respond the way people expect.'),
+      el('p',{},el('strong',{text:'How to fill it in:'})),
+      el('ol',{},
+        el('li',{text:'Each question describes something that is currently at 100 (for example, a box that is 100 px wide).'}),
+        el('li',{text:'Each row is a request, such as “Make it larger”. The options are ranges of possible new values (for example, “103–105” means any value from 103 to 105).'}),
+        el('li',{text:'In each row, choose the ONE range that best matches what you would expect.'}),
+        el('li',{text:'Go with your first instinct. There is nothing to calculate.'})),
+      el('p',{text:'The main questions are on two pages: first making things bigger, then making things smaller.'}),
+      el('p',{class:'muted',text:'Participation is voluntary and you can stop at any time. Responses are anonymous and used only for research.'})
+    );
+    const box = el('input',{type:'checkbox',id:'consent'}); box.checked = answers.consent===true;
+    const fs = el('fieldset',{'data-key':'consent'},
+      el('legend',{class:'hidden',text:'Consent'}),
+      el('label',{class:'consent',for:'consent'},box,el('span',{},'I am 18 or older and agree to take part. ',el('span',{class:'req','aria-hidden':'true',text:'*'}))));
+    box.addEventListener('change',()=>{answers.consent=box.checked;fs.classList.remove('missing')});
+    pageEl.append(c, card(fs));
+  }
+  else if(P.id==='bigger' || P.id==='smaller'){
+    pageEl.append(card(
+      el('h2',{text:P.title}),
+      el('p',{class:'muted',text:`Each question describes something at 100 and asks you to ${P.dir==='up'?'increase':'decrease'} it. In each row, choose the ONE range that best matches the request.`}),
+      keyLine(P.dir)));
+    for(const id of ORDER[P.id]) pageEl.append(questionCard(QUESTIONS.find(q=>q.id===id)));
+  }
+  else {
+    const ta = el('textarea',{id:'comments',maxlength:'2000'}); ta.value = answers.comments||'';
+    ta.addEventListener('input',()=>answers.comments=ta.value);
+    pageEl.append(
+      card(el('h2',{text:'About you'})),
+      card(choiceList('policy','If an assistant gets a vague request like “make it larger,” what should it do?',POLICY)),
+      card(choiceList('english','English level',ENGLISH)),
+      card(choiceList('background','Main background',BACKGROUND)),
+      card(el('label',{for:'comments',class:'qtitle',style:'display:block'},'Any comments on how you chose?'),ta));
+  }
+}
+
+function requiredKeys(){
+  const P = PAGES[page];
+  if(P.id==='consent') return ['consent'];
+  if(P.id==='about') return ['policy','english','background'];
+  const keys=[];
+  for(const id of ORDER[P.id]){const q=QUESTIONS.find(x=>x.id===id);q.rows.forEach((_,j)=>keys.push(`q${id}_${j}`));if(q.check)keys.push('q2_check')}
+  return keys;
+}
+
+function validate(){
+  const missing = requiredKeys().filter(k => k==='consent' ? answers.consent!==true : !answers[k]);
+  document.querySelectorAll('.missing').forEach(n=>n.classList.remove('missing'));
+  if(!missing.length) return true;
+  missing.forEach(k=>{const n=document.querySelector(`[data-key="${k}"]`);if(n)n.classList.add('missing')});
+  const first = document.querySelector(`[data-key="${missing[0]}"]`);
+  if(first) first.scrollIntoView({behavior:'smooth',block:'center'});
+  statusEl.className='error';
+  statusEl.textContent = missing[0]==='consent' ? 'Please confirm you are 18 or older and agree to take part.'
+    : `Please answer every row marked * (${missing.length} still missing, outlined in red).`;
+  return false;
+}
+
+function payload(){
+  const a = {consent:true};
+  for(const q of QUESTIONS) q.rows.forEach((_,j)=>a[`q${q.id}_${j}`]=answers[`q${q.id}_${j}`]);
+  Object.assign(a,{q2_check:answers.q2_check, policy:answers.policy, english:answers.english, background:answers.background, comments:(answers.comments||'').trim()});
+  return {schemaVersion:'2.0', submissionId:crypto.randomUUID(), submittedAt:new Date().toISOString(), answers:a, displayOrder:ORDER};
+}
+
+function thanks(text){
+  $('controls').classList.add('hidden');
+  pageEl.replaceChildren(card(el('h2',{text:'Thank you for taking part!'}),el('p',{class:'muted',text})));
+  $('bar').style.width='100%'; $('pageLabel').textContent='Finished';
+  statusEl.textContent='';
+}
+
+async function submit(){
+  if(sent) return;
+  const data = payload();
+  if(!SCRIPT_URL){
+    console.log('TEST MODE – payload not sent:', data);
+    statusEl.className='error';
+    statusEl.textContent='Test mode: no submission address is set (SCRIPT_URL), so nothing was sent.';
+    return;
+  }
+  sent = true; $('next').disabled = true; $('back').disabled = true;
+  statusEl.className=''; statusEl.textContent='Sending your response…';
+  const body = JSON.stringify(data);
+  try{
+    const res = await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    const txt = (await res.text()).trim();
+    if(txt==='ok' || txt==='duplicate') return thanks('Your response has been recorded.');
+    throw new Error(txt || 'Unexpected reply');
+  }catch(err){
+    // If the reply could not be read (cross-origin), send again in no-cors mode; the sheet ignores duplicate IDs.
+    try{
+      await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+      return thanks('Your response has been sent.');
+    }catch(e){
+      sent=false; $('next').disabled=false; $('back').disabled=false;
+      statusEl.className='error'; statusEl.textContent='Could not send your response. Please check your connection and press Submit again.';
+    }
+  }
+}
+
+$('back').addEventListener('click',()=>{if(page>0){page--;render();window.scrollTo({top:0})}});
+$('next').addEventListener('click',()=>{
+  if(!validate()) return;
+  if(page===PAGES.length-1){submit();return}
+  page++; render(); window.scrollTo({top:0});
+});
+render();
+</script>
+</body>
+</html>
